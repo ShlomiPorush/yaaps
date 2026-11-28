@@ -151,6 +151,9 @@ jobs:
             --tag "$local_image" \
             .
 
+          source .github/tools/docker-verify.sh
+          assert_rollout_image "$local_image"
+
           printf '%s' "$GHCR_TOKEN" |
             docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           for tag in "${tags[@]}"; do

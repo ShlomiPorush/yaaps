@@ -41,13 +41,15 @@ test_compose_definitions() {
   # deployment fails fast when the file is missing. Validation without a
   # local .env runs against an empty stand-in and removes it afterwards;
   # an existing .env is used as-is and never modified.
+  local version
+  version="$(tr -d '[:space:]' <"$REPOSITORY_ROOT/VERSION")"
   if [[ -f "$REPOSITORY_ROOT/.env" ]]; then
-    YAAPS_HOSTNAME="yaaps.net" \
+    VERSION="$version" DOMAIN="yaaps.net" \
       docker "${COMPOSE_ARGUMENTS[@]}" config --quiet
   else
     local compose_status=0
     : >"$REPOSITORY_ROOT/.env"
-    YAAPS_HOSTNAME="yaaps.net" \
+    VERSION="$version" DOMAIN="yaaps.net" \
       docker "${COMPOSE_ARGUMENTS[@]}" config --quiet || compose_status=$?
     rm -f "$REPOSITORY_ROOT/.env"
     return "$compose_status"

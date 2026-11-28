@@ -88,9 +88,8 @@ migrations in the server image.
 
 1. Take a fresh backup and verify it (see Backup above) before touching the
    deployment.
-2. Pull the new image and restart: `docker compose pull && docker compose up -d`.
-   To control exactly which version runs, pin the `image:` reference in
-   `docker-compose.yml` to a version tag or digest instead of `latest`.
+2. Update to the new version with the commands in "Update a pinned
+   deployment" below.
 3. Confirm `/readyz` returns `ready` and that an existing public report and the
    dashboard both load.
 
@@ -101,9 +100,6 @@ works after such an update. After a release with a breaking migration (see
 backup into a new data directory (see Restore above) and point the deployment
 at it instead. Keep the pre-upgrade backup until the new version has been
 verified in production.
-
-A deployment that pins the version in `.env` updates with the commands in
-"Update a pinned deployment" below.
 
 ## Release images and rollouts
 
@@ -151,20 +147,19 @@ Limits:
 
 ### What the host's Compose file needs
 
-The tracked `docker-compose.yml` is an example. A host that pins the version and is updated by such a tool needs, in its own Compose file and `.env`:
+The tracked `docker-compose.yml` is the host's file. Copy `docker-compose.yml` and `.env.example` of the release you deploy into one directory on the host, rename `.env.example` to `.env`, and fill it in:
 
-- `name: yaaps` at the top of `docker-compose.yml`;
-- the service `app` with `image: ghcr.io/shlomiporush/yaaps:${VERSION}`;
-- no `container_name`, no published host port, no `network_mode: host`, no `build`, and one replica: route traffic through a reverse proxy, as the example does;
-- no `healthcheck:` for `app`, so the image's health check, which reports the drain, applies. The tracked example defines one; remove it in the host's file;
-- a writable `/tmp`. With `read_only: true`, mount a `tmpfs` on `/tmp`, as the example does. Without it, the hook cannot create the drain marker, and docker rollout stops the old container without draining it;
-- `stop_grace_period` of at least 10 seconds;
-- the data directory on the same host for both containers, as a bind mount or a local volume;
-- exactly one `VERSION=X.Y.Z` line in `.env`. The server ignores this variable when `env_file` passes it to the container.
+- `VERSION`: the release to run, as `X.Y.Z`, on exactly one line. The server ignores this variable when `env_file` passes it to the container.
+- `DOMAIN`: the public host name, the host of `YAAPS_PUBLIC_ORIGIN`.
+- the `YAAPS_*` settings, and `YAAPS_BOOTSTRAP_SECRET` for the first run only.
+
+The file is written for Traefik with its Docker provider, an external network `traefik`, an entrypoint `https` and a middleware `default@file`. With another setup, adapt the labels and the network in the copy. The data directory is `./data` next to the file.
 
 ### Update a pinned deployment
 
-Take and verify a backup first (see Backup). Run these commands in the directory that holds the host's `docker-compose.yml` and `.env`, with the new version in `NEW`:
+Take and verify a backup first (see Backup). When the new release changes `docker-compose.yml`, its `yaaps.compose-sha256` label differs from the running image's, and the release is updated with these commands instead of a rollout: first copy its `docker-compose.yml` over the host's file, keep `.env`, and add any variable that its `.env.example` adds.
+
+Run these commands in the directory that holds the host's `docker-compose.yml` and `.env`, with the new version in `NEW`:
 
 ```bash
 NEW=X.Y.Z
