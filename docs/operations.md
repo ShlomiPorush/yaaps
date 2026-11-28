@@ -164,13 +164,13 @@ Run these commands in the directory that holds the host's `docker-compose.yml` a
 ```bash
 NEW=X.Y.Z
 IMAGE=ghcr.io/shlomiporush/yaaps
-compose() { env -u VERSION COMPOSE_REMOVE_ORPHANS=false docker compose -p yaaps -f docker-compose.yml --env-file .env "$@"; }
+compose() { env -u VERSION -u DOMAIN COMPOSE_REMOVE_ORPHANS=false docker compose -p yaaps -f docker-compose.yml --env-file .env "$@"; }
 [ "$(grep -c '^VERSION=' .env)" = 1 ] &&
   RUNNING="$(compose ps --quiet app)" && [ -n "$RUNNING" ] &&
   docker inspect --format 'Running before the update: {{.Config.Image}}' "$RUNNING" &&
   docker pull "$IMAGE:$NEW" &&
   NEW_ID="$(docker image inspect --format '{{.Id}}' "$IMAGE:$NEW")" &&
-  [ "$(env VERSION="$NEW" docker compose -p yaaps -f docker-compose.yml --env-file .env config --images app)" = "$IMAGE:$NEW" ] &&
+  [ "$(env -u DOMAIN VERSION="$NEW" docker compose -p yaaps -f docker-compose.yml --env-file .env config --images app)" = "$IMAGE:$NEW" ] &&
   sed -i "s/^VERSION=.*/VERSION=$NEW/" .env &&
   compose up -d --no-deps --pull never --wait --wait-timeout 300 app &&
   [ "$(docker inspect --format '{{.Image}}' "$(compose ps --quiet app)")" = "$NEW_ID" ] &&
@@ -185,7 +185,7 @@ The commands stop at the first step that fails, and nothing after it runs. They:
 4. replace the container in one step from the image that was pulled, and wait until it is healthy;
 5. check that the running container uses that image.
 
-Every Compose command names the project, the file and `.env`, ignores a `VERSION` exported in the shell, and leaves containers of other Compose files alone, so the shell environment cannot point it at another project or release. If the commands stop before step 4, nothing was replaced: the old release keeps serving, or, when the first check found no running `app`, nothing changed and the cause is unrelated to the update. Fix the cause and run them again. If `app` does not become healthy in step 4, set `VERSION` back to the release you wrote down. If that release refuses to start because the new release ran a breaking migration, restore the backup (see Restore) first.
+Every Compose command names the project, the file and `.env`, ignores `VERSION` and `DOMAIN` exported in the shell, and leaves containers of other Compose files alone, so the shell environment cannot point it at another project or release. If the commands stop before step 4, nothing was replaced: the old release keeps serving, or, when the first check found no running `app`, nothing changed and the cause is unrelated to the update. Fix the cause and run them again. If `app` does not become healthy in step 4, set `VERSION` back to the release you wrote down. If that release refuses to start because the new release ran a breaking migration, restore the backup (see Restore) first.
 
 ### When a release run fails
 
