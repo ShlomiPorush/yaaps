@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `docker-compose.yml` is now the host's file: copy it and `.env.example`, then fill `.env`. It runs `ghcr.io/shlomiporush/yaaps:${VERSION}`, routes `Host(${DOMAIN})`, and has no `container_name` and no `healthcheck:`, so the image's health check, which reports the drain, applies. See "What the host's Compose file needs" in `docs/operations.md`.
+- `docker-compose.yml` is now the host's file: copy it and `.env.example`, then fill `.env`. It runs `ghcr.io/shlomiporush/yaaps:${VERSION}`, routes `Host(${DOMAIN})`, and has no `container_name` and no `healthcheck:`, so the image's health check, which reports the drain, applies. A stopping container now has 60 seconds instead of 20 to finish the requests it holds. See "What the host's Compose file needs" in `docs/operations.md`.
 - This release changes `docker-compose.yml`, so it cannot be rolled out and is updated by hand: copy the new `docker-compose.yml` to the host, add `VERSION` and `DOMAIN` to `.env` (`DOMAIN` replaces `YAAPS_HOSTNAME`), and run the commands in "Update a pinned deployment" in `docs/operations.md`.
 - A release run checks that the image it publishes carries the `docker-rollout.pre-stop-hook` label and a health check, and publishes nothing when either is missing.
 

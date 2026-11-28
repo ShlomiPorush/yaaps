@@ -37,10 +37,6 @@ test_compose_definitions() {
     docker "${COMPOSE_ARGUMENTS[@]}" config --quiet
   fi
   compose_arguments "$PRODUCTION_COMPOSE_PATH"
-  # The production definition requires the deployment .env so a real
-  # deployment fails fast when the file is missing. Validation without a
-  # local .env runs against an empty stand-in and removes it afterwards;
-  # an existing .env is used as-is and never modified.
   local version
   version="$(tr -d '[:space:]' <"$REPOSITORY_ROOT/VERSION")"
   if [[ -f "$REPOSITORY_ROOT/.env" ]]; then
