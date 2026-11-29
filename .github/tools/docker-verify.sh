@@ -38,6 +38,29 @@ wait_container_health() {
   return 1
 }
 
+get_pre_stop_hook() {
+  local image="$1"
+  local hook
+  hook="$(docker image inspect --format '{{index .Config.Labels "docker-rollout.pre-stop-hook"}}' "$image")"
+  [[ -n "$hook" && "$hook" != "<no value>" ]] || {
+    printf '%s has no docker-rollout.pre-stop-hook label.\n' "$image" >&2
+    return 1
+  }
+  printf '%s\n' "$hook"
+}
+
+assert_rollout_image() {
+  local image="$1"
+  local health_test
+  get_pre_stop_hook "$image" >/dev/null
+  health_test="$(docker image inspect --format '{{if .Config.Healthcheck}}{{json .Config.Healthcheck.Test}}{{end}}' "$image")"
+  [[ -n "$health_test" && "$health_test" != "null" && "$health_test" != '["NONE"]' ]] || {
+    printf '%s has no health check.\n' "$image" >&2
+    return 1
+  }
+  printf '%s has the docker-rollout.pre-stop-hook label and a health check.\n' "$image"
+}
+
 invoke_docker_verification() {
   require_command docker
   require_command curl
@@ -65,6 +88,7 @@ invoke_docker_verification() {
   trap cleanup_docker_verification EXIT
 
   docker build --file "$REPOSITORY_ROOT/$DOCKERFILE_RELATIVE_PATH" --target runtime --tag "$VERIFICATION_IMAGE" "$REPOSITORY_ROOT"
+  assert_rollout_image "$VERIFICATION_IMAGE"
   docker volume create "$volume_name" >/dev/null
   docker run --detach --name "$container_name" --read-only \
     --tmpfs /tmp:size=16m,mode=1777 \
@@ -92,7 +116,9 @@ invoke_docker_verification() {
     return 1
   }
   wait_container_health "$container_name" healthy 60
-  docker exec "$container_name" touch /tmp/drain
+  local pre_stop_hook
+  pre_stop_hook="$(get_pre_stop_hook "$VERIFICATION_IMAGE")"
+  docker exec --detach "$container_name" sh -c "$pre_stop_hook"
   wait_container_health "$container_name" unhealthy 25
   printf 'Docker verification passed on port %s (%s).\n' "$port" "$running_image"
   cleanup_docker_verification
