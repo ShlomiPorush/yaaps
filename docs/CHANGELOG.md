@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [1.11.0] - 2026-11-29
+
 ### Changed
 
 - `docker-compose.yml` is now the host's file: copy it and `.env.example`, then fill `.env`. It runs `ghcr.io/shlomiporush/yaaps:${VERSION}`, routes `Host(${DOMAIN})`, and has no `container_name` and no `healthcheck:`, so the image's health check, which reports the drain, applies. A stopping container now has 60 seconds instead of 20 to finish the requests it holds. See "What the host's Compose file needs" in `docs/operations.md`.
