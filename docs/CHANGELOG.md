@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+### Removed
+
+- Release images no longer carry the `yaaps.compose-sha256` label.
+
 ## [1.11.0] - 2026-11-29
 
 ### Changed
