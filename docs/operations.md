@@ -117,14 +117,13 @@ The release workflow refuses to run for a version whose `X.Y.Z` tag already exis
 
 ### Rollout labels
 
-Each release image carries two labels for deployment tools that replace a running container with a zero-downtime rollout with docker rollout:
+Each release image carries a label for deployment tools that replace a running container with a zero-downtime rollout with docker rollout:
 
-| Label                  | Value                                                                       |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `yaaps.compose-sha256` | The SHA-256 of the tracked `docker-compose.yml` of that release.            |
-| `yaaps.rollout-from`   | The oldest running release that this image may run beside during a rollout. |
+| Label                | Value                                                                       |
+| -------------------- | --------------------------------------------------------------------------- |
+| `yaaps.rollout-from` | The oldest running release that this image may run beside during a rollout. |
 
-Such a tool compares the labels of the running image and the new image, and updates without downtime only when both images have the same `compose-sha256` and the running release is not older than `rollout-from`.
+Such a tool reads the label of the new image, and updates without downtime only when the running release is not older than `rollout-from`.
 
 The release workflow computes `yaaps.rollout-from` with `.github/tools/rollout-from.sh` from the Git history of the release tag. It considers only earlier stable releases whose tags are in the history of the release tag, so a later release or a release from another branch never changes the value, and a re-run computes the same value. The label is the newer of:
 
@@ -133,7 +132,7 @@ The release workflow computes `yaaps.rollout-from` with `.github/tools/rollout-f
 
 When the release itself is the first release that supports rollouts, or itself adds a breaking migration, the label is its own version. Such a release cannot run beside the running one and is updated with a short stop, using the commands in "Update a pinned deployment". The first release that supports rollouts is always deployed this way.
 
-`docker rollout` does not read these labels. Check them before every rollout, whether a tool or a person runs it.
+`docker rollout` does not read this label. Check it before every rollout, whether a tool or a person runs it.
 
 ### Draining the old container
 
@@ -157,7 +156,7 @@ The file is written for Traefik with its Docker provider, an external network `t
 
 ### Update a pinned deployment
 
-Take and verify a backup first (see Backup). When the new release changes `docker-compose.yml`, its `yaaps.compose-sha256` label differs from the running image's, and the release is updated with these commands instead of a rollout: first copy its `docker-compose.yml` over the host's file, keep `.env`, and add any variable that its `.env.example` adds.
+Take and verify a backup first (see Backup). When the new release changes `docker-compose.yml`, first copy its `docker-compose.yml` over the host's file, keep `.env`, and add any variable that its `.env.example` adds.
 
 Run these commands in the directory that holds the host's `docker-compose.yml` and `.env`, with the new version in `NEW`:
 

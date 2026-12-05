@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Pinned the transitive `cross-spawn` dependency to 7.1.1, which removes the critical and high-severity advisories reported for the version that the linter uses.
 
+### Removed
+
+- Release images no longer carry the `yaaps.compose-sha256` label.
+
 ## [1.11.0] - 2026-11-29
 
 ### Changed
