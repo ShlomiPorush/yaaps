@@ -37,7 +37,8 @@
     "version:sync": "node .github/tools/sync-version.mjs"
   },
   "overrides": {
-    "js-yaml": "4.3.2"
+    "js-yaml": "4.3.2",
+    "cross-spawn": "7.1.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
