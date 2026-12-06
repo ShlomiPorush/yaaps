@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [1.11.1] - 2026-12-06
+
 ### Changed
 
 - Pinned the transitive `cross-spawn` dependency to 7.1.1, which removes the critical and high-severity advisories reported for the version that the linter uses.
