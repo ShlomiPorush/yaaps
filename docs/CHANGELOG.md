@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+### Changed
+
+- The API reference at `/docs/reference` has a refreshed look, and its test request dialog has a new "Open in browser" button for GET requests. The reference library's new links to AI services stay hidden.
+- Updated the API reference to `@scalar/api-reference` 1.89.0 and refreshed development dependencies, including Playwright 1.66.1, Vitest 5.1.2, ESLint 10.17.0, Prettier 3.10.3, and jsdom 31.3.0.
+
 ## [1.11.1] - 2026-12-06
 
 ### Changed
