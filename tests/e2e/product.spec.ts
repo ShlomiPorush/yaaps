@@ -478,6 +478,46 @@ test("presents the product and API documentation across locales and viewports", 
   expect(policyViolations).toEqual([]);
 });
 
+test("keeps links to AI services out of the API reference on a public host", async ({
+  page,
+}) => {
+  const publicOrigin = "https://docs.example.com";
+  let initializerSetting = "hideOpenInAiLinks: false";
+  await page.route(`${publicOrigin}/**`, async (route) => {
+    const { pathname } = new URL(route.request().url());
+    const response = await route.fetch({
+      url: `http://localhost:4173${pathname}`,
+    });
+    if (!pathname.endsWith("/scalar-initializer.js")) {
+      await route.fulfill({ response });
+      return;
+    }
+    const initializer = await response.text();
+    expect(initializer).toContain("hideOpenInAiLinks: true");
+    await route.fulfill({
+      body: initializer.replace("hideOpenInAiLinks: true", initializerSetting),
+      response,
+    });
+  });
+  const reference = page.locator("#yaaps-api-reference");
+  const testRequest = reference.getByRole("button", {
+    name: /Test Request.*get \/healthz/iu,
+  });
+  const openInMenus = reference.getByRole("button", {
+    exact: true,
+    name: "Open in",
+  });
+
+  await page.goto(`${publicOrigin}/docs/reference`);
+  await expect(testRequest).toBeVisible();
+  await expect(openInMenus.first()).toBeVisible();
+
+  initializerSetting = "hideOpenInAiLinks: true";
+  await page.goto(`${publicOrigin}/docs/reference`);
+  await expect(testRequest).toBeVisible();
+  await expect(openInMenus).toHaveCount(0);
+});
+
 test("completes the browser product lifecycle with real WebAuthn ceremonies", async ({
   browser,
   context,
