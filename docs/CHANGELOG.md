@@ -6,10 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [1.11.2] - 2026-12-27
+
 ### Changed
 
 - The API reference at `/docs/reference` has a refreshed look, and its test request dialog has a new "Open in browser" button for GET requests. The reference library's new links to AI services stay hidden.
-- Updated the API reference to `@scalar/api-reference` 1.89.0 and refreshed development dependencies, including Playwright 1.66.1, Vitest 5.1.2, ESLint 10.17.0, Prettier 3.10.3, and jsdom 31.3.0.
+- Updated the API reference to `@scalar/api-reference` 1.89.0 and refreshed development dependencies, including Playwright 1.66.1, Vitest 5.1.2, Vite 8.4.4, ESLint 10.17.0, Prettier 3.10.3, and jsdom 31.3.0.
+- Updated runtime dependencies to `@fastify/helmet` 13.2.1, `@fastify/rate-limit` 11.3.0, `@simplewebauthn/server` and `@simplewebauthn/browser` 14.2.0, and the Heebo and Rubik font packages 5.3.1.
+
+### Fixed
+
+- Updated Fastify to 5.12.9, an upstream security release.
+- Updated minimatch to 11.0.10 through `@fastify/static` and semver to 7.8.6 through Fastify to resolve published advisories.
 
 ## [1.11.1] - 2026-12-06
 
